@@ -9,7 +9,7 @@
     }
   },
   "encryption": {
-    "secret": "salt",
-    "key": "password"
+    "secret": "{YOUR_ENCRYPTION_SECRET}",
+    "key": "{YOUR_ENCRYPTION_KEY}"
   }
 }

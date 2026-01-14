@@ -59,9 +59,11 @@ class GeneralPurposeAgentApplication(ChatCompletion):
                 tool_name="execute_code",
                 dial_endpoint=DIAL_ENDPOINT
             ),
-
-            #TODO:
+            
             # Add tools with Long-term memory capabilities
+            StoreMemoryTool(memory_store=self.memory_store),
+            SearchMemoryTool(memory_store=self.memory_store),
+            DeleteMemoryTool(memory_store=self.memory_store),
         ]
 
         tools.extend(await self._get_mcp_tools("http://localhost:8051/mcp"))
@@ -92,9 +94,27 @@ app.add_chat_completion(deployment_name="general-purpose-agent", impl=agent_app)
 
 if __name__ == "__main__":
     import uvicorn
+    import signal
+    import sys
 
-    config = uvicorn.Config(app, port=5030, host="0.0.0.0")
+    def signal_handler(sig, frame):
+        print("\n🛑 Deteniendo servidor...")
+        sys.exit(0)
+
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
+
+    print("🚀 Iniciando General Purpose Agent en http://0.0.0.0:5030")
+    print("📝 Presiona Ctrl+C para detener el servidor\n")
+
+    config = uvicorn.Config(app, port=5030, host="0.0.0.0", log_level="info")
     server = uvicorn.Server(config)
     import asyncio
 
-    asyncio.run(server.serve())
+    try:
+        asyncio.run(server.serve())
+    except KeyboardInterrupt:
+        print("\n✅ Servidor detenido correctamente")
+    except Exception as e:
+        print(f"\n❌ Error al ejecutar servidor: {e}")
+        sys.exit(1)
